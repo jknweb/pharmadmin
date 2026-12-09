@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { MailCheck } from "lucide-react";
-import { Button, Field, Input } from "@/components/ui";
+import { MailCheck, UserCheck } from "lucide-react";
+import { Button, ButtonLink, Field, Input } from "@/components/ui";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { errorMessage } from "@/lib/errors";
 
@@ -82,6 +82,7 @@ export function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [existing, setExisting] = useState<string | null>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -92,7 +93,7 @@ export function SignupForm() {
     const email = String(form.get("email")).trim();
     setLoading(true);
     setError(null);
-    const { error } = await supabaseBrowser().auth.signUp({
+    const { data, error } = await supabaseBrowser().auth.signUp({
       email,
       password,
       options: {
@@ -102,7 +103,31 @@ export function SignupForm() {
     });
     setLoading(false);
     if (error) return setError(errorMessage(error));
+    // Supabase renvoie un utilisateur sans identité quand l'adresse est déjà inscrite, sans envoyer d'email.
+    if (data.user && data.user.identities?.length === 0) return setExisting(email);
     setSentTo(email);
+  }
+
+  if (existing) {
+    const suite = params.get("suite") ? `?suite=${encodeURIComponent(next)}` : "";
+    return (
+      <div className="flex flex-col items-center gap-3 text-center">
+        <UserCheck aria-hidden className="size-10 text-brand-600" />
+        <h1 className="text-xl font-bold">Vous avez déjà un compte</h1>
+        <p className="text-sm text-muted">
+          L&apos;adresse <strong className="text-ink">{existing}</strong> est déjà inscrite. Connectez-vous avec votre mot de passe.
+        </p>
+        <div className="mt-2 flex w-full flex-col gap-2">
+          <ButtonLink href={`/connexion${suite}`}>Se connecter</ButtonLink>
+          <ButtonLink href="/mot-de-passe-oublie" variant="secondary">
+            Mot de passe oublié
+          </ButtonLink>
+        </div>
+        <button type="button" onClick={() => setExisting(null)} className="text-sm font-medium text-brand-700 underline">
+          Utiliser une autre adresse
+        </button>
+      </div>
+    );
   }
 
   if (sentTo) {
