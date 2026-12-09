@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
-/* Palette PharmaGest : vert principal, blanc et gris clair */
+/* Palette PharmaGest : vert sapin profond, gris très clair, accent ambre */
 @theme {
-  --color-brand-50: #ecfdf3;
-  --color-brand-100: #d1fadf;
-  --color-brand-200: #a6f4c5;
-  --color-brand-500: #12b76a;
-  --color-brand-600: #039855;
-  --color-brand-700: #027a48;
-  --color-brand-800: #05603a;
-  --color-brand-900: #054f31;
+  --color-brand-50: #eef5f2;
+  --color-brand-100: #dcebe5;
+  --color-brand-200: #b7d5ca;
+  --color-brand-300: #86b5a5;
+  --color-brand-400: #4f8f7b;
+  --color-brand-500: #2f7563;
+  --color-brand-600: #22604f;
+  --color-brand-700: #1b4d42;
+  --color-brand-800: #153e35;
+  --color-brand-900: #0f2f28;
+  --color-accent-100: #fdf1cc;
+  --color-accent-400: #f2c335;
+  --color-accent-500: #e8b015;
+  --color-success: #16a34a;
   --color-surface: #ffffff;
-  --color-canvas: #f6f8f7;
-  --color-ink: #101828;
-  --color-muted: #475467;
-  --color-line: #e4e7ec;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-canvas: #f2f4f3;
+  --color-ink: #13231f;
+  --color-muted: #6b7672;
+  --color-line: #e6eae8;
+  --radius-card: 1.25rem;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --shadow-card: 0 1px 2px rgb(19 35 31 / 0.04);
 }
 
 html {
@@ -27,6 +35,29 @@ html {
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.005em;
+}
+
+/* Motif décoratif des cartes vert sapin */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.10), transparent 55%),
+    linear-gradient(160deg, var(--color-brand-600), var(--color-brand-800));
+  color: #fff;
+}
+.hero-card::after {
+  content: "";
+  position: absolute;
+  right: -2.5rem;
+  bottom: -3rem;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 9999px;
+  border: 1.5rem solid rgb(255 255 255 / 0.05);
+  pointer-events: none;
 }
 
 /* Cibles tactiles confortables sur mobile */
@@ -40,6 +71,26 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-brand-500);
+  outline: 3px solid var(--color-brand-300);
   outline-offset: 2px;
+}
+
+/* Impression des tickets : seule la zone imprimable est visible */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  body > *:not(.print-only) {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .print-report {
+    display: block !important;
+  }
 }

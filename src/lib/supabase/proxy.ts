@@ -29,7 +29,23 @@ export async function updateSession(request: NextRequest) {
 
   // Vérifie la signature du jeton ; ne pas placer de code entre la création
   // du client et cet appel.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  const path = request.nextUrl.pathname;
+  if (!data?.claims && !isPublicPath(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/connexion";
+    url.search = `?suite=${encodeURIComponent(path)}`;
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return response;
+}
+
+const PUBLIC_PREFIXES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/", "/invitation/", "/hors-ligne", "/icons/"];
+
+function isPublicPath(path: string): boolean {
+  return path === "/" || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
 }

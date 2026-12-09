@@ -2667,6 +2667,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      billing_info: { Args: never; Returns: Json }
       accept_invitation: { Args: { p_token: string }; Returns: string }
       admin_extend_trial: {
         Args: { p_days: number; p_pharmacy_id: string; p_reason: string }
