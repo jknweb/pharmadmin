@@ -280,6 +280,71 @@ export type Database = {
           },
         ]
       }
+      customer_payments: {
+        Row: {
+          amount: number
+          amount_in_base_currency: number
+          cash_session_id: string | null
+          created_at: string
+          created_by: string
+          currency: string
+          customer_id: string
+          id: string
+          method_id: string
+          pharmacy_id: string
+          reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          amount_in_base_currency: number
+          cash_session_id?: string | null
+          created_at?: string
+          created_by: string
+          currency: string
+          customer_id: string
+          id?: string
+          method_id: string
+          pharmacy_id: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          amount_in_base_currency?: number
+          cash_session_id?: string | null
+          created_at?: string
+          created_by?: string
+          currency?: string
+          customer_id?: string
+          id?: string
+          method_id?: string
+          pharmacy_id?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_payments_cash_session_id_pharmacy_id_fkey"
+            columns: ["cash_session_id", "pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "cash_sessions"
+            referencedColumns: ["id", "pharmacy_id"]
+          },
+          {
+            foreignKeyName: "customer_payments_customer_id_pharmacy_id_fkey"
+            columns: ["customer_id", "pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id", "pharmacy_id"]
+          },
+          {
+            foreignKeyName: "customer_payments_method_id_pharmacy_id_fkey"
+            columns: ["method_id", "pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "payment_methods"
+            referencedColumns: ["id", "pharmacy_id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address: string | null
@@ -999,6 +1064,70 @@ export type Database = {
         }
         Relationships: []
       }
+      pharmacy_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          all_branches: boolean
+          branch_ids: string[]
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          pharmacy_id: string
+          revoked_at: string | null
+          role_id: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          all_branches?: boolean
+          branch_ids?: string[]
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          invited_by: string
+          pharmacy_id: string
+          revoked_at?: string | null
+          role_id: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          all_branches?: boolean
+          branch_ids?: string[]
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          pharmacy_id?: string
+          revoked_at?: string | null
+          role_id?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pharmacy_invitations_pharmacy_id_fkey"
+            columns: ["pharmacy_id"]
+            isOneToOne: false
+            referencedRelation: "pharmacies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pharmacy_invitations_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           created_at: string
@@ -1288,6 +1417,7 @@ export type Database = {
         Row: {
           avatar_url: string | null
           created_at: string
+          email: string | null
           full_name: string | null
           id: string
           phone: string | null
@@ -1297,6 +1427,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id: string
           phone?: string | null
@@ -1305,6 +1436,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           created_at?: string
+          email?: string | null
           full_name?: string | null
           id?: string
           phone?: string | null
@@ -2535,7 +2667,480 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_invitation: { Args: { p_token: string }; Returns: string }
+      admin_extend_trial: {
+        Args: { p_days: number; p_pharmacy_id: string; p_reason: string }
+        Returns: string
+      }
+      admin_pharmacies: {
+        Args: { p_query?: string; p_status?: string }
+        Returns: {
+          billing_cycle: string
+          branches: number
+          city: string
+          created_at: string
+          current_period_end: string
+          id: string
+          name: string
+          owner_email: string
+          phone: string
+          plan_code: string
+          plan_name: string
+          slug: string
+          status: string
+          subscription_status: string
+          trial_ends_at: string
+          users: number
+        }[]
+      }
+      admin_platform_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_record_subscription_payment: {
+        Args: {
+          p_amount: number
+          p_billing_cycle: string
+          p_currency: string
+          p_paid_at?: string
+          p_pharmacy_id: string
+          p_plan_code: string
+          p_provider: string
+          p_reference: string
+        }
+        Returns: string
+      }
+      admin_set_pharmacy_status: {
+        Args: { p_pharmacy_id: string; p_reason?: string; p_status: string }
+        Returns: undefined
+      }
+      admin_set_setting: {
+        Args: { p_key: string; p_value: Json }
+        Returns: undefined
+      }
+      cancel_expense: {
+        Args: { p_expense_id: string; p_reason: string }
+        Returns: undefined
+      }
+      cancel_inventory: { Args: { p_session_id: string }; Returns: undefined }
+      cancel_stock_transfer: {
+        Args: { p_transfer_id: string }
+        Returns: undefined
+      }
+      cash_session_summary: {
+        Args: { p_session_id: string }
+        Returns: {
+          cash_in: number
+          cash_out: number
+          currency: string
+          expected: number
+          expenses: number
+          opening: number
+        }[]
+      }
+      close_cash_session: {
+        Args: { p_counted: Json; p_notes?: string; p_session_id: string }
+        Returns: Json
+      }
+      close_inventory: { Args: { p_session_id: string }; Returns: number }
+      create_pharmacy_workspace: {
+        Args: {
+          p_address?: string
+          p_city?: string
+          p_license_number?: string
+          p_name: string
+          p_phone?: string
+          p_slug: string
+        }
+        Returns: string
+      }
+      create_purchase_order: {
+        Args: {
+          p_branch_id: string
+          p_expected_date?: string
+          p_items: Json
+          p_notes?: string
+          p_pharmacy_id: string
+          p_submit?: boolean
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      create_sale: {
+        Args: {
+          p_branch_id: string
+          p_client_request_id: string
+          p_customer_id?: string
+          p_items: Json
+          p_notes?: string
+          p_payments: Json
+          p_pharmacy_id: string
+        }
+        Returns: Json
+      }
+      create_stock_transfer: {
+        Args: {
+          p_from_branch_id: string
+          p_items: Json
+          p_notes?: string
+          p_pharmacy_id: string
+          p_to_branch_id: string
+        }
+        Returns: string
+      }
+      customer_balances: {
+        Args: { p_pharmacy_id: string }
+        Returns: {
+          balance: number
+          customer_id: string
+        }[]
+      }
+      dashboard_summary: {
+        Args: { p_branch_id?: string; p_pharmacy_id: string }
+        Returns: Json
+      }
+      expiry_report: {
+        Args: {
+          p_branch_id?: string
+          p_days?: number
+          p_include_expired?: boolean
+          p_pharmacy_id: string
+        }
+        Returns: {
+          base_unit: string
+          batch_id: string
+          batch_number: string
+          branch_id: string
+          branch_name: string
+          cost_value: number
+          days_left: number
+          expires_on: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sale_value: number
+          status: string
+        }[]
+      }
+      get_invitation: {
+        Args: { p_token: string }
+        Returns: {
+          accepted: boolean
+          email: string
+          expired: boolean
+          pharmacy_name: string
+          role_name: string
+        }[]
+      }
+      get_workspace: { Args: { p_slug: string }; Returns: Json }
+      grant_support_access: {
+        Args: { p_hours: number; p_pharmacy_id: string; p_reason: string }
+        Returns: number
+      }
+      invite_member: {
+        Args: {
+          p_all_branches?: boolean
+          p_branch_ids?: string[]
+          p_email: string
+          p_pharmacy_id: string
+          p_role_code: string
+        }
+        Returns: string
+      }
+      is_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      log_sign_in: { Args: Record<PropertyKey, never>; Returns: undefined }
+      mark_notifications_read: {
+        Args: { p_ids?: string[]; p_pharmacy_id: string }
+        Returns: number
+      }
+      my_workspaces: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          current_period_end: string
+          name: string
+          pharmacy_id: string
+          pharmacy_status: string
+          role_code: string
+          role_name: string
+          slug: string
+          subscription_status: string
+          trial_ends_at: string
+        }[]
+      }
+      open_cash_session: {
+        Args: { p_opening?: Json; p_register_id: string }
+        Returns: string
+      }
+      pos_search_products: {
+        Args: {
+          p_branch_id: string
+          p_limit?: number
+          p_pharmacy_id: string
+          p_query: string
+        }
+        Returns: {
+          available: number
+          barcode: string
+          base_unit: string
+          dosage: string
+          dosage_form: string
+          generic_name: string
+          name: string
+          next_expiry: string
+          product_id: string
+          requires_prescription: boolean
+          sale_price: number
+          units: Json
+        }[]
+      }
+      receive_purchase: {
+        Args: { p_lines: Json; p_notes?: string; p_purchase_order_id: string }
+        Returns: string
+      }
+      receive_stock_transfer: {
+        Args: { p_transfer_id: string }
+        Returns: undefined
+      }
+      record_customer_payment: {
+        Args: {
+          p_amount: number
+          p_currency?: string
+          p_customer_id: string
+          p_method_id: string
+          p_reference?: string
+        }
+        Returns: string
+      }
+      record_expense: {
+        Args: {
+          p_amount: number
+          p_branch_id: string
+          p_category: string
+          p_currency: string
+          p_description: string
+          p_from_cash?: boolean
+          p_pharmacy_id: string
+        }
+        Returns: string
+      }
+      record_inventory_count: {
+        Args: { p_counted: number; p_item_id: string; p_justification?: string }
+        Returns: undefined
+      }
+      record_supplier_invoice: {
+        Args: {
+          p_amount: number
+          p_due_date?: string
+          p_invoice_date: string
+          p_invoice_number: string
+          p_pharmacy_id: string
+          p_purchase_order_id?: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      record_supplier_payment: {
+        Args: {
+          p_amount: number
+          p_invoice_id?: string
+          p_method: string
+          p_paid_at?: string
+          p_pharmacy_id: string
+          p_reference?: string
+          p_supplier_id: string
+        }
+        Returns: string
+      }
+      refresh_notifications: {
+        Args: { p_pharmacy_id: string }
+        Returns: number
+      }
+      report_financial: {
+        Args: {
+          p_branch_id?: string
+          p_from: string
+          p_pharmacy_id: string
+          p_to: string
+        }
+        Returns: Json
+      }
+      report_payment_methods: {
+        Args: {
+          p_branch_id?: string
+          p_from: string
+          p_pharmacy_id: string
+          p_to: string
+        }
+        Returns: {
+          amount_in: number
+          amount_out: number
+          currency: string
+          kind: string
+          method_name: string
+          net: number
+          net_in_base: number
+        }[]
+      }
+      report_products: {
+        Args: {
+          p_branch_id?: string
+          p_from: string
+          p_limit?: number
+          p_order?: string
+          p_pharmacy_id: string
+          p_to: string
+        }
+        Returns: {
+          base_unit: string
+          cost: number
+          margin: number
+          product_id: string
+          product_name: string
+          quantity: number
+          revenue: number
+        }[]
+      }
+      report_sales: {
+        Args: {
+          p_branch_id?: string
+          p_from: string
+          p_group?: string
+          p_pharmacy_id: string
+          p_to: string
+        }
+        Returns: {
+          discounts: number
+          key: string
+          label: string
+          refunds: number
+          revenue: number
+          sales_count: number
+          voided_count: number
+        }[]
+      }
+      report_stock_valuation: {
+        Args: { p_branch_id?: string; p_pharmacy_id: string }
+        Returns: {
+          base_unit: string
+          branch_name: string
+          cost_value: number
+          product_name: string
+          quantity: number
+          sale_value: number
+        }[]
+      }
+      return_sale: {
+        Args: {
+          p_client_request_id: string
+          p_items: Json
+          p_reason: string
+          p_refund_method_id: string
+          p_restock?: boolean
+          p_sale_id: string
+        }
+        Returns: Json
+      }
+      revoke_invitation: {
+        Args: { p_invitation_id: string }
+        Returns: undefined
+      }
+      revoke_support_access: {
+        Args: { p_pharmacy_id: string }
+        Returns: undefined
+      }
+      set_customer_credit_limit: {
+        Args: { p_customer_id: string; p_limit: number }
+        Returns: undefined
+      }
+      set_exchange_rate: {
+        Args: { p_pharmacy_id: string; p_rate: number; p_to_currency: string }
+        Returns: string
+      }
+      set_purchase_order_status: {
+        Args: { p_purchase_order_id: string; p_status: string }
+        Returns: undefined
+      }
+      start_inventory: {
+        Args: { p_branch_id: string; p_notes?: string; p_pharmacy_id: string }
+        Returns: string
+      }
+      stock_adjust: {
+        Args: {
+          p_batch_id: string
+          p_delta: number
+          p_reason: string
+          p_type: string
+        }
+        Returns: number
+      }
+      stock_levels: {
+        Args: {
+          p_branch_id?: string
+          p_filter?: string
+          p_limit?: number
+          p_offset?: number
+          p_pharmacy_id: string
+          p_query?: string
+        }
+        Returns: {
+          barcode: string
+          base_unit: string
+          code: string
+          cost_value: number
+          dosage: string
+          expired: number
+          generic_name: string
+          min_stock: number
+          name: string
+          next_expiry: string
+          product_id: string
+          quarantined: number
+          sale_price: number
+          sellable: number
+          total_count: number
+        }[]
+      }
+      stock_receive: {
+        Args: {
+          p_batch_number: string
+          p_branch_id: string
+          p_expires_on: string
+          p_manufactured_on?: string
+          p_pharmacy_id: string
+          p_product_id: string
+          p_quantity: number
+          p_reason?: string
+          p_supplier_id?: string
+          p_unit_cost: number
+        }
+        Returns: string
+      }
+      supplier_balances: {
+        Args: { p_pharmacy_id: string }
+        Returns: {
+          balance: number
+          invoiced: number
+          paid: number
+          received_value: number
+          supplier_id: string
+          supplier_name: string
+        }[]
+      }
+      update_member: {
+        Args: {
+          p_all_branches: boolean
+          p_branch_ids?: string[]
+          p_membership_id: string
+          p_role_code: string
+          p_status: string
+        }
+        Returns: undefined
+      }
+      update_pharmacy_settings: {
+        Args: { p_pharmacy_id: string; p_settings: Json }
+        Returns: Json
+      }
+      void_sale: {
+        Args: { p_reason: string; p_sale_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
