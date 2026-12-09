@@ -62,7 +62,7 @@ export function SalesHistory() {
   return (
     <>
       <PageHeader
-        title="Historique des ventes"
+        title="Ventes passées"
         description={data ? `${data.count} vente(s) · ${formatMoney(totals, data.rows[0]?.currency ?? "USD")} affichés (hors annulées)` : undefined}
         actions={
           data?.rows.length ? (

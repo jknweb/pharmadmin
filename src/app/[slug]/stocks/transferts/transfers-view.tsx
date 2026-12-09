@@ -69,7 +69,7 @@ export function TransfersView() {
   return (
     <>
       <PageHeader
-        title="Transferts entre succursales"
+        title="Transferts"
         description="Le stock quitte la succursale d'origine à l'envoi, lot par lot (FEFO), et arrive à la réception."
         actions={
           canWrite("stock.transfer") ? (

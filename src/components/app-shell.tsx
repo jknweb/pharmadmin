@@ -3,22 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Bell, Boxes, ChevronRight, Home, LogOut, Menu, Package, ShoppingCart, Sparkles, WifiOff } from "lucide-react";
+import { Bell, LogOut, Menu, WifiOff } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
 import { cx } from "@/components/ui";
-import { navGroups, isAllowed } from "@/lib/navigation";
+import { findCurrent, visibleSections, type NavSection } from "@/lib/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { daysUntil, formatDate } from "@/lib/format";
 import { OfflineSync } from "@/components/offline-sync";
 import { Logo } from "@/components/logo";
 
-const bottomNav = [
-  { href: "", label: "Accueil", icon: Home },
-  { href: "/produits", label: "Produits", icon: Package },
-  { href: "/stocks", label: "Stocks", icon: Boxes },
-  { href: "/ventes", label: "Ventes", icon: ShoppingCart },
-  { href: "/menu", label: "Menu", icon: Menu },
-];
+// Rubriques de la barre du bas sur mobile, dans cet ordre, puis Menu
+const bottomKeys = ["accueil", "vendre", "medicaments", "caisse"];
 
 function useOnline() {
   const [online, setOnline] = useState(true);
@@ -63,19 +58,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   const online = useOnline();
   const base = href();
 
-  const isActive = (path: string) => {
-    const full = href(path);
-    if (path === "") return pathname === base;
-    if (path === "/ventes") return pathname === full;
-    if (path === "/stocks") return pathname === full;
-    return pathname === full || pathname.startsWith(`${full}/`);
-  };
-  const bottomActive = (path: string) => {
-    const full = href(path);
-    if (path === "") return pathname === base;
-    if (path === "/menu") return pathname === full;
-    return pathname === full || pathname.startsWith(`${full}/`);
-  };
+  const sections = visibleSections(can, ws.branches.length);
+  const relative = pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  const current = findCurrent(sections, relative);
+  const mainSections = sections.filter((sct) => sct.key !== "reglages");
+  const settings = sections.find((sct) => sct.key === "reglages");
+  const bottomSections = bottomKeys.map((k) => sections.find((sct) => sct.key === k)).filter((sct): sct is NavSection => Boolean(sct));
+  const onMenu = relative === "/menu";
 
   const sub = ws.subscription;
   const initials = ws.pharmacy.name
@@ -96,62 +85,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
           <span className="mt-1 block truncate pl-10 text-xs font-medium text-muted">{ws.pharmacy.name}</span>
         </Link>
-        <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Navigation principale">
-          {navGroups.map((group) => {
-            const items = group.items.filter((i) => isAllowed(i, can));
-            if (items.length === 0) return null;
-            return (
-              <div key={group.title} className="mt-3">
-                <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted/80">{group.title}</p>
-                {items.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={href(item.href)}
-                    className={cx(
-                      "mb-0.5 flex min-h-10 items-center gap-3 rounded-full px-3 text-sm font-medium transition-colors",
-                      isActive(item.href) ? "bg-brand-700 text-white" : "text-ink/80 hover:bg-brand-50 hover:text-ink",
-                    )}
-                  >
-                    <item.icon aria-hidden className="size-4.5 shrink-0" />
-                    <span className="flex-1 truncate">{item.label}</span>
-                    {item.href === "/notifications" && ws.unread_notifications > 0 ? (
-                      <span className="rounded-full bg-accent-400 px-1.5 text-xs font-bold text-brand-900">{ws.unread_notifications}</span>
-                    ) : null}
-                  </Link>
-                ))}
-              </div>
-            );
-          })}
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4" aria-label="Navigation principale">
+          {mainSections.map((section) => (
+            <SideLink key={section.key} section={section} href={href(section.tabs[0].href)} active={current?.section.key === section.key} />
+          ))}
         </nav>
-        <div className="flex flex-col gap-2 p-3">
-          {sub && can("billing.view") ? (
-            <Link href={href("/abonnement")} className="hero-card rounded-card p-4">
-              <span className="grid size-8 place-items-center rounded-full bg-white/10">
-                <Sparkles aria-hidden className="size-4 text-accent-400" />
-              </span>
-              <span className="mt-3 block text-sm font-bold">Formule {sub.plan.name}</span>
-              <span className="mt-0.5 block text-xs text-white/70">
-                {sub.status === "trialing" && trialDays !== null
-                  ? `Essai : ${Math.max(trialDays, 0)} jour(s) restant(s)`
-                  : sub.current_period_end
-                    ? `Jusqu'au ${formatDate(sub.current_period_end)}`
-                    : "Voir l'abonnement"}
-              </span>
-              <span className="relative z-10 mt-3 flex min-h-9 items-center justify-between rounded-full bg-white pl-4 pr-1 text-xs font-semibold text-brand-800">
-                Gérer
-                <span className="grid size-7 place-items-center rounded-full bg-brand-700 text-white">
-                  <ChevronRight aria-hidden className="size-4" />
-                </span>
-              </span>
-            </Link>
-          ) : null}
-          <p className="truncate px-3 text-xs text-muted">{ws.role.name}</p>
+        <div className="flex flex-col gap-1 border-t border-line p-3">
+          {settings ? <SideLink section={settings} href={href(settings.tabs[0].href)} active={current?.section.key === "reglages"} /> : null}
           <button
             type="button"
             onClick={() => signOut(router)}
-            className="flex min-h-10 w-full items-center gap-3 rounded-full px-3 text-sm font-medium text-ink/80 hover:bg-brand-50"
+            className="flex min-h-12 w-full items-center gap-3 rounded-full px-4 text-[15px] font-medium text-ink/70 hover:bg-brand-50 hover:text-ink"
           >
-            <LogOut aria-hidden className="size-4" /> Se déconnecter
+            <LogOut aria-hidden className="size-5" /> Se déconnecter
           </button>
         </div>
       </aside>
@@ -188,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               href={href("/notifications")}
               className="relative grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface hover:bg-brand-50"
-              aria-label="Notifications"
+              aria-label="Alertes"
             >
               <Bell aria-hidden className="size-[18px]" />
               {ws.unread_notifications > 0 ? (
@@ -237,6 +183,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-2 sm:gap-4 md:bg-canvas md:px-6 md:pb-10 md:pt-5">
+          {current && current.section.tabs.length > 1 ? (
+            <nav aria-label={current.section.label} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+              {current.section.tabs.map((tab) => {
+                const active = tab.href === current.tab.href;
+                return (
+                  <Link
+                    key={tab.href}
+                    href={href(tab.href)}
+                    aria-current={active ? "page" : undefined}
+                    className={cx(
+                      "flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold transition-colors",
+                      active ? "bg-brand-700 text-white" : "bg-surface text-ink/75 ring-1 ring-inset ring-line hover:text-ink",
+                    )}
+                  >
+                    {tab.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
           {children}
         </main>
       </div>
@@ -244,27 +210,41 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Navigation basse sur mobile */}
       <nav
         aria-label="Navigation mobile"
-        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 rounded-full bg-brand-800 p-1.5 shadow-[0_10px_30px_-10px_rgb(15_47_40/0.6)] md:hidden"
+        style={{ gridTemplateColumns: `repeat(${bottomSections.length + 1}, minmax(0, 1fr))` }}
+        className="fixed inset-x-2 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid gap-0.5 min-[375px]:inset-x-3 min-[375px]:gap-1 rounded-full bg-brand-800 p-1.5 shadow-[0_10px_30px_-10px_rgb(15_47_40/0.6)] md:hidden"
       >
-        {bottomNav.map((item) => {
-          const active = bottomActive(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={href(item.href)}
-              aria-current={active ? "page" : undefined}
-              className={cx(
-                "flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-semibold transition-colors",
-                active ? "bg-white text-brand-800" : "text-white/70 active:bg-white/10",
-              )}
-            >
-              <item.icon aria-hidden className="size-[18px]" />
-              {item.label}
-            </Link>
-          );
-        })}
+        {[...bottomSections.map((sct) => ({ key: sct.key, label: sct.label, icon: sct.icon, to: sct.tabs[0].href, active: !onMenu && current?.section.key === sct.key })), { key: "menu", label: "Menu", icon: Menu, to: "/menu", active: onMenu || (!!current && !bottomKeys.includes(current.section.key)) }].map((item) => (
+          <Link
+            key={item.key}
+            href={href(item.to)}
+            aria-current={item.active ? "page" : undefined}
+            className={cx(
+              "flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold tracking-tight transition-colors min-[375px]:text-[10.5px]",
+              item.active ? "bg-white text-brand-800" : "text-white/70 active:bg-white/10",
+            )}
+          >
+            <item.icon aria-hidden className="size-[18px]" />
+            <span className="max-w-full truncate">{item.label}</span>
+          </Link>
+        ))}
       </nav>
       <OfflineSync />
     </div>
+  );
+}
+
+function SideLink({ section, href, active }: { section: NavSection; href: string; active: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex min-h-12 items-center gap-3 rounded-full px-4 text-[15px] font-semibold transition-colors",
+        active ? "bg-brand-700 text-white" : "text-ink/75 hover:bg-brand-50 hover:text-ink",
+      )}
+    >
+      <section.icon aria-hidden className="size-5 shrink-0" />
+      <span className="truncate">{section.label}</span>
+    </Link>
   );
 }

@@ -52,7 +52,7 @@ export function NotificationsView() {
   return (
     <>
       <PageHeader
-        title="Notifications"
+        title="Alertes"
         description="Alertes de stock, de péremption, de caisse et d'abonnement. Vérification automatique chaque matin."
         actions={
           <>

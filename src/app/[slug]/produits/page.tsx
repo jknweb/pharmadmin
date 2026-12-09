@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductsView } from "./products-view";
 
-export const metadata: Metadata = { title: "Produits" };
+export const metadata: Metadata = { title: "Médicaments" };
 
 export default function Page() {
   return <ProductsView />;

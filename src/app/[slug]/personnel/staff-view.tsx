@@ -68,7 +68,7 @@ export function StaffView() {
   return (
     <>
       <PageHeader
-        title="Personnel"
+        title="Équipe"
         description="Chaque membre a un rôle et des succursales. Les droits sont vérifiés par le serveur à chaque action."
         actions={
           manage ? (

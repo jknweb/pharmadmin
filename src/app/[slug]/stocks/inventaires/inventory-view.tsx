@@ -42,7 +42,7 @@ export function InventoryView() {
   return (
     <>
       <PageHeader
-        title="Inventaires"
+        title="Inventaire"
         description="Comptez chaque lot, justifiez les écarts, puis validez : le stock est corrigé et tracé."
         actions={
           canWrite("inventory.manage") ? (

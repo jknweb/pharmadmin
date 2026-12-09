@@ -78,7 +78,7 @@ export function ProductsView() {
   return (
     <>
       <PageHeader
-        title="Produits"
+        title="Médicaments"
         description={data ? `${formatNumber(data.count)} produit(s) ${status === "active" ? "actif(s)" : "archivé(s)"}` : undefined}
         actions={
           <>

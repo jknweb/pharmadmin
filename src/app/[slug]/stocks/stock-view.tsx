@@ -73,7 +73,7 @@ export function StockView() {
   return (
     <>
       <PageHeader
-        title="Stocks et lots"
+        title="Stock"
         description={data ? `${formatNumber(total)} produit(s)` : undefined}
         actions={
           <>

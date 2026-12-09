@@ -48,7 +48,7 @@ export function MovementsView() {
   return (
     <>
       <PageHeader
-        title="Mouvements de stock"
+        title="Entrées et sorties"
         description="Historique non modifiable de chaque entrée et sortie."
         actions={
           data?.rows.length ? (

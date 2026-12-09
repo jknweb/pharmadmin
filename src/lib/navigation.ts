@@ -1,76 +1,109 @@
-import {
-  BarChart3,
-  Bell,
-  Boxes,
-  CalendarClock,
-  ClipboardCheck,
-  CreditCard,
-  History,
-  Home,
-  Package,
-  Settings,
-  ShoppingCart,
-  Truck,
-  Users,
-  UserCog,
-  Wallet,
-  ArrowLeftRight,
-  ListOrdered,
-  Building2,
-  type LucideIcon,
-} from "lucide-react";
+import { BarChart3, Home, Pill, Settings, ShoppingCart, Truck, Users, Wallet, type LucideIcon } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon; permission?: string; anyOf?: string[] };
-export type NavGroup = { title: string; items: NavItem[] };
+// Une page accessible depuis un menu, affichée comme onglet dans sa rubrique
+export type NavTab = { href: string; label: string; permission?: string; anyOf?: string[]; multiBranch?: boolean };
 
-export const navGroups: NavGroup[] = [
+// Une rubrique du menu principal : un mot simple, et ses onglets
+export type NavSection = { key: string; label: string; hint: string; icon: LucideIcon; tabs: NavTab[] };
+
+export const navSections: NavSection[] = [
   {
-    title: "Activité",
-    items: [
-      { href: "", label: "Accueil", icon: Home, permission: "dashboard.view" },
-      { href: "/ventes", label: "Vendre", icon: ShoppingCart, permission: "sales.create" },
-      { href: "/ventes/historique", label: "Historique des ventes", icon: History, anyOf: ["sales.view_own", "sales.view_all"] },
-      { href: "/caisse", label: "Caisse et dépenses", icon: Wallet, anyOf: ["cash.open_close", "cash.view_all", "expenses.view"] },
-      { href: "/clients", label: "Clients", icon: Users, permission: "customers.view" },
+    key: "accueil",
+    label: "Accueil",
+    hint: "Le résumé de la journée",
+    icon: Home,
+    tabs: [{ href: "", label: "Accueil", permission: "dashboard.view" }],
+  },
+  {
+    key: "vendre",
+    label: "Vendre",
+    hint: "Encaisser un client, revoir les ventes",
+    icon: ShoppingCart,
+    tabs: [
+      { href: "/ventes", label: "Nouvelle vente", permission: "sales.create" },
+      { href: "/ventes/historique", label: "Ventes passées", anyOf: ["sales.view_own", "sales.view_all"] },
     ],
   },
   {
-    title: "Stock",
-    items: [
-      { href: "/produits", label: "Produits", icon: Package, permission: "products.view" },
-      { href: "/stocks", label: "Stocks et lots", icon: Boxes, permission: "stock.view" },
-      { href: "/stocks/peremptions", label: "Péremptions", icon: CalendarClock, permission: "expiry.view" },
-      { href: "/stocks/mouvements", label: "Mouvements", icon: ListOrdered, permission: "stock.view" },
-      { href: "/stocks/transferts", label: "Transferts", icon: ArrowLeftRight, permission: "stock.transfer" },
-      { href: "/stocks/inventaires", label: "Inventaires", icon: ClipboardCheck, permission: "inventory.manage" },
+    key: "medicaments",
+    label: "Médicaments",
+    hint: "La liste, le stock, l'expiration",
+    icon: Pill,
+    tabs: [
+      { href: "/produits", label: "Liste", permission: "products.view" },
+      { href: "/stocks", label: "Stock", permission: "stock.view" },
+      { href: "/stocks/peremptions", label: "Expiration", permission: "expiry.view" },
+      { href: "/stocks/inventaires", label: "Inventaire", permission: "inventory.manage" },
+      { href: "/stocks/transferts", label: "Transferts", permission: "stock.transfer", multiBranch: true },
+      { href: "/stocks/mouvements", label: "Entrées et sorties", permission: "stock.view" },
     ],
   },
   {
-    title: "Achats",
-    items: [
-      { href: "/achats", label: "Commandes", icon: Truck, permission: "purchases.view" },
-      { href: "/fournisseurs", label: "Fournisseurs", icon: Building2, permission: "suppliers.view" },
+    key: "caisse",
+    label: "Caisse",
+    hint: "Ouvrir, fermer, noter une dépense",
+    icon: Wallet,
+    tabs: [{ href: "/caisse", label: "Caisse", anyOf: ["cash.open_close", "cash.view_all", "expenses.view"] }],
+  },
+  {
+    key: "clients",
+    label: "Clients",
+    hint: "Les clients et leurs crédits",
+    icon: Users,
+    tabs: [{ href: "/clients", label: "Clients", permission: "customers.view" }],
+  },
+  {
+    key: "achats",
+    label: "Achats",
+    hint: "Commander chez les fournisseurs",
+    icon: Truck,
+    tabs: [
+      { href: "/achats", label: "Commandes", permission: "purchases.view" },
+      { href: "/fournisseurs", label: "Fournisseurs", permission: "suppliers.view" },
     ],
   },
   {
-    title: "Pilotage",
-    items: [
-      { href: "/rapports", label: "Rapports", icon: BarChart3, permission: "reports.view" },
-      { href: "/notifications", label: "Notifications", icon: Bell },
-    ],
+    key: "rapports",
+    label: "Rapports",
+    hint: "Les chiffres de la pharmacie",
+    icon: BarChart3,
+    tabs: [{ href: "/rapports", label: "Rapports", permission: "reports.view" }],
   },
   {
-    title: "Administration",
-    items: [
-      { href: "/personnel", label: "Personnel", icon: UserCog, permission: "staff.view" },
-      { href: "/parametres", label: "Paramètres", icon: Settings, permission: "settings.view" },
-      { href: "/abonnement", label: "Abonnement", icon: CreditCard, permission: "billing.view" },
+    key: "reglages",
+    label: "Réglages",
+    hint: "La pharmacie, l'équipe, l'abonnement",
+    icon: Settings,
+    tabs: [
+      { href: "/parametres", label: "Pharmacie", permission: "settings.view" },
+      { href: "/personnel", label: "Équipe", permission: "staff.view" },
+      { href: "/abonnement", label: "Abonnement", permission: "billing.view" },
     ],
   },
 ];
 
-export function isAllowed(item: NavItem, can: (p: string) => boolean): boolean {
-  if (item.permission && !can(item.permission)) return false;
-  if (item.anyOf && !item.anyOf.some(can)) return false;
+export function isAllowed(tab: NavTab, can: (p: string) => boolean, branchCount = 1): boolean {
+  if (tab.permission && !can(tab.permission)) return false;
+  if (tab.anyOf && !tab.anyOf.some(can)) return false;
+  if (tab.multiBranch && branchCount < 2) return false;
   return true;
+}
+
+// Rubriques visibles pour l'utilisateur, avec seulement ses onglets autorisés
+export function visibleSections(can: (p: string) => boolean, branchCount: number): NavSection[] {
+  return navSections
+    .map((s) => ({ ...s, tabs: s.tabs.filter((t) => isAllowed(t, can, branchCount)) }))
+    .filter((s) => s.tabs.length > 0);
+}
+
+// Onglet correspondant au chemin courant (le plus long préfixe gagne)
+export function findCurrent(sections: NavSection[], path: string): { section: NavSection; tab: NavTab } | null {
+  let best: { section: NavSection; tab: NavTab } | null = null;
+  for (const section of sections) {
+    for (const tab of section.tabs) {
+      const match = tab.href === "" ? path === "" : path === tab.href || path.startsWith(`${tab.href}/`);
+      if (match && (!best || tab.href.length > best.tab.href.length)) best = { section, tab };
+    }
+  }
+  return best;
 }

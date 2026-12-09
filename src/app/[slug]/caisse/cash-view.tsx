@@ -22,7 +22,7 @@ export function CashView() {
   ];
   return (
     <>
-      <PageHeader title="Caisse et dépenses" />
+      <PageHeader title="Caisse" />
       <Tabs value={tab} onChange={setTab} options={options} />
       {tab === "session" ? <MySession /> : null}
       {tab === "history" ? <Sessions /> : null}

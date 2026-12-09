@@ -48,7 +48,7 @@ export function PurchasesView() {
   return (
     <>
       <PageHeader
-        title="Commandes fournisseurs"
+        title="Commandes"
         description="La réception d'une commande crée les lots en stock avec leur date de péremption."
         actions={
           canWrite("purchases.manage") ? (

@@ -57,7 +57,7 @@ export function ExpiryView() {
   return (
     <>
       <PageHeader
-        title="Péremptions"
+        title="Dates d'expiration"
         description="Les lots périmés sont bloqués à la vente. Les plus proches de la date sortent en premier (FEFO)."
         actions={
           data ? (

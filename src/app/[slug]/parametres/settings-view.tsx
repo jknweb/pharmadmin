@@ -24,7 +24,7 @@ export function SettingsView() {
   ];
   return (
     <>
-      <PageHeader title="Paramètres" />
+      <PageHeader title="Réglages de la pharmacie" />
       <Tabs value={tab} onChange={setTab} options={options} />
       {tab === "pharmacy" ? <PharmacyInfo /> : null}
       {tab === "rules" ? <Rules /> : null}
